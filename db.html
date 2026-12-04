@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=22" />
-  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=22" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=24" />
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=24" />
   <title>War of Rights Regiments & Win DB · 队伍数据库与胜率库</title>
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=24" />
   <style>
     .form-grid-4 {
       display: grid;
@@ -51,14 +51,15 @@
 
     <header class="header">
       <h1>WAR OF RIGHTS · 亚服队伍数据库 & 战绩胜率库</h1>
-      <p class="subtitle">独立维护亚服常驻队伍 · 手动录入每场对局时间、地图、双方队伍、胜负与伤亡 · 自动统计各队总胜率、USA/CSA 分阵营胜率及各图胜率与均伤</p>
+      <p class="subtitle">CSA 南军在前 · USA 北军在后 · 支持多人跨设备云端共享战绩（配置 GitHub 仓库或读取共享快照）</p>
     </header>
 
     <!-- 顶部数据备份工具条 -->
     <section class="control-panel" style="padding: 12px 18px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span class="save-indicator">● 已启用本地自动记忆（队伍库与战绩记录实时保存）</span>
+        <span class="save-indicator" id="globalSharedIndicator">● 已启用本地自动记忆（配置线上仓库后全员打开网页自动同步最新战绩）</span>
         <div class="btn-group">
+          <button id="pullOnlineNowBtn" type="button" class="btn btn-outline-sm">🔄 拉取线上最新共享数据 Pull Online</button>
           <button id="exportDbJsonBtn" type="button" class="btn btn-outline-sm">⬇️ 导出完整库 JSON</button>
           <button id="importDbJsonBtn" type="button" class="btn btn-outline-sm">⬆️ 导入库 JSON</button>
           <input type="file" id="importDbJsonInput" accept=".json" class="hidden" />
@@ -67,39 +68,38 @@
       </div>
     </section>
 
-
-    <!-- 0. 本地数据与线上数据分层管理（周日0点自动上传 · 默认保留5周） -->
+    <!-- 0. 本地数据与线上共享快照库（周日0点自动上传 · 默认保留5周） -->
     <section class="control-panel" style="border-left: 4px solid #6fd08c;">
       <div class="panel-top-bar" style="margin-bottom: 12px; padding-bottom: 10px;">
         <div>
-          <span class="strategy-title">☁️ 本地数据 & 线上快照库（周日 0 点自动上传 · 默认保留 5 周）</span>
-          <div id="syncStatusSub" class="hint" style="margin-top:3px;">正在检查周日 0 点自动上传状态...</div>
+          <span class="strategy-title">☁️ 本地数据 & 线上共享库（周日 0 点自动上传 · 默认保留 5 周）</span>
+          <div id="syncStatusSub" class="hint" style="margin-top:3px;">正在检查线上共享数据与周日 0 点自动上传状态...</div>
         </div>
         <div class="btn-group">
-          <button id="manualUploadSnapBtn" type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.82rem;">⬆️ 立即上传至线上快照</button>
+          <button id="manualUploadSnapBtn" type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.82rem;">⬆️ 立即上传至线上共享库</button>
           <button id="exportOnline5wBtn" type="button" class="btn btn-outline-sm">⬇️ 导出近5周线上快照 JSON</button>
-          <button id="openSyncCfgBtn" type="button" class="btn btn-outline-sm">⚙️ 线上仓库同步设置</button>
+          <button id="openSyncCfgBtn" type="button" class="btn btn-outline-sm">⚙️ 多人共享仓库配置</button>
         </div>
       </div>
 
       <div id="syncCfgBox" class="hidden" style="background:#14181f; border:1px solid #2e3746; border-radius:6px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:0.82rem; color:var(--gold-accent); font-weight:700; margin-bottom:8px;">可选：绑定 GitHub 仓库实现真实跨设备云端 JSON 写入（留空则使用浏览器线上快照库 + 随时导出 JSON）</div>
+        <div style="font-size:0.82rem; color:var(--gold-accent); font-weight:700; margin-bottom:8px;">配置 GitHub 仓库后：所有人打开网站会自动拉取线上最新战绩；录入员保存战绩时自动推送至线上（Token 仅存在录入员本地浏览器）</div>
         <div class="form-grid-4" style="margin-bottom:8px;">
           <div class="field-group">
             <label class="field-label">GitHub 仓库 (用户名/仓库名)</label>
             <input type="text" id="cfgGhRepo" class="cell-input" placeholder="如 username/wor-hub" />
           </div>
           <div class="field-group">
-            <label class="field-label">线上快照文件路径</label>
+            <label class="field-label">线上共享文件路径</label>
             <input type="text" id="cfgGhPath" class="cell-input" value="data/online_snapshots_5w.json" />
           </div>
           <div class="field-group">
-            <label class="field-label">GitHub Token (Fine-grained Contents RW)</label>
+            <label class="field-label">录入员写权限 Token (普通访客无需填写)</label>
             <input type="password" id="cfgGhToken" class="cell-input" placeholder="github_pat_..." />
           </div>
           <div class="field-group">
             <label class="field-label" style="opacity:0;">保存</label>
-            <button id="saveSyncCfgBtn" type="button" class="btn btn-secondary">保存同步设置</button>
+            <button id="saveSyncCfgBtn" type="button" class="btn btn-secondary">保存共享配置</button>
           </div>
         </div>
       </div>
@@ -120,10 +120,10 @@
       </div>
     </section>
 
-    <!-- 1. 手动录入一场对局战绩（时间、地图、双方队伍、胜利方、双方伤亡） -->
+    <!-- 1. 手动录入一场对局战绩（CSA 在前，USA 在后） -->
     <section class="control-panel" style="border-left: 4px solid var(--gold-accent);">
       <div class="panel-top-bar" style="margin-bottom: 12px; padding-bottom: 10px;">
-        <span class="strategy-title">1. 手动录入对局战绩与伤亡 Log Match Result</span>
+        <span class="strategy-title">1. 手动录入对局战绩与伤亡 Log Match Result（CSA 南军在前 · USA 北军在后）</span>
       </div>
 
       <form id="matchLogForm">
@@ -133,15 +133,15 @@
             <input type="text" id="matchTimeInput" name="matchTimeInput" class="cell-input" placeholder="如 2026-11-24 21:00" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="matchMapSelect">战场地图 Map Name</label>
+            <label class="field-label" for="matchMapInput">战场地图 Map Name</label>
             <input type="text" id="matchMapInput" name="matchMapInput" list="mapSuggestionsList" class="cell-input" placeholder="如 Bloody Lane / Burnside Bridge" required />
             <datalist id="mapSuggestionsList"></datalist>
           </div>
           <div class="field-group">
             <label class="field-label" for="matchWinnerSelect">胜利方 Winner</label>
             <select id="matchWinnerSelect" name="matchWinnerSelect" class="cell-select">
-              <option value="USA">USA 联邦军胜 (Union Win)</option>
               <option value="CSA">CSA 邦联军胜 (Confederate Win)</option>
+              <option value="USA">USA 联邦军胜 (Union Win)</option>
               <option value="DRAW">平局 Draw</option>
             </select>
           </div>
@@ -153,31 +153,31 @@
 
         <div class="form-grid-2">
           <div class="field-group">
-            <label class="field-label" for="usaTeamsInput">USA 联邦军参战队伍（可点下方快捷团名添加）</label>
-            <input type="text" id="usaTeamsInput" name="usaTeamsInput" class="cell-input" placeholder="如 [18thVA], [FEX], [36thOH]" required />
-            <div id="quickAddUsaChips" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;"></div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="csaTeamsInput">CSA 邦联军参战队伍（可点下方快捷团名添加）</label>
+            <label class="field-label" for="csaTeamsInput" style="color:var(--csa-light);">CSA 邦联军参战队伍（可点下方快捷团名添加）</label>
             <input type="text" id="csaTeamsInput" name="csaTeamsInput" class="cell-input" placeholder="如 [1stNC], [BEF], [10thSC]" required />
             <div id="quickAddCsaChips" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="usaTeamsInput" style="color:var(--usa-light);">USA 联邦军参战队伍（可点下方快捷团名添加）</label>
+            <input type="text" id="usaTeamsInput" name="usaTeamsInput" class="cell-input" placeholder="如 [18thVA], [FEX], [36thOH]" required />
+            <div id="quickAddUsaChips" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;"></div>
           </div>
         </div>
 
         <div class="form-grid-2">
           <div class="field-group">
-            <label class="field-label" for="usaCasInput">USA 伤亡数字 Casualties</label>
-            <input type="number" id="usaCasInput" name="usaCasInput" class="cell-input" min="0" value="0" required />
+            <label class="field-label" for="csaCasInput" style="color:var(--csa-light);">CSA 伤亡数字 Casualties</label>
+            <input type="number" id="csaCasInput" name="csaCasInput" class="cell-input" min="0" value="0" required />
           </div>
           <div class="field-group">
-            <label class="field-label" for="csaCasInput">CSA 伤亡数字 Casualties</label>
-            <input type="number" id="csaCasInput" name="csaCasInput" class="cell-input" min="0" value="0" required />
+            <label class="field-label" for="usaCasInput" style="color:var(--usa-light);">USA 伤亡数字 Casualties</label>
+            <input type="number" id="usaCasInput" name="usaCasInput" class="cell-input" min="0" value="0" required />
           </div>
         </div>
       </form>
     </section>
 
-    <!-- 2. 队伍数据库与胜率总览（总胜率、USA胜率、CSA胜率、场次明细与均伤） -->
+    <!-- 2. 队伍数据库与胜率总览（CSA 南军在前，USA 北军在后） -->
     <section class="control-panel">
       <div class="panel-top-bar" style="margin-bottom: 12px; padding-bottom: 10px;">
         <span class="strategy-title">2. 队伍数据库与胜率统计 Regiment Database & Win Rates</span>
@@ -194,8 +194,8 @@
               <th style="width: 15%;">队伍番号 Tag</th>
               <th style="width: 12%;">默认人数 Min-Max</th>
               <th style="width: 15%;">总胜率 Total Win%</th>
-              <th style="width: 20%;">USA 北军胜率 (胜/场)</th>
               <th style="width: 20%;">CSA 南军胜率 (胜/场)</th>
+              <th style="width: 20%;">USA 北军胜率 (胜/场)</th>
               <th style="width: 10%;">场均伤亡</th>
               <th style="width: 8%; text-align: center;">操作</th>
             </tr>
@@ -205,7 +205,7 @@
       </div>
     </section>
 
-    <!-- 3. 各地图胜率与平均伤亡统计 -->
+    <!-- 3. 各地图胜率与平均伤亡统计（CSA 在前，USA 在后） -->
     <section class="control-panel">
       <div class="panel-top-bar" style="margin-bottom: 12px; padding-bottom: 10px;">
         <span class="strategy-title">3. 各地图胜率与平均伤亡 Map Win Rates & Average Casualties</span>
@@ -217,10 +217,10 @@
             <tr>
               <th style="width: 24%;">地图名称 Map</th>
               <th style="width: 10%;">对局场次</th>
-              <th style="width: 18%;">USA 胜率 (胜/场)</th>
               <th style="width: 18%;">CSA 胜率 (胜/场)</th>
-              <th style="width: 15%;">USA 平均伤亡</th>
+              <th style="width: 18%;">USA 胜率 (胜/场)</th>
               <th style="width: 15%;">CSA 平均伤亡</th>
+              <th style="width: 15%;">USA 平均伤亡</th>
             </tr>
           </thead>
           <tbody id="mapStatsTbody"></tbody>
@@ -228,7 +228,7 @@
       </div>
     </section>
 
-    <!-- 4. 已录入对局流水明细 -->
+    <!-- 4. 已录入对局流水明细（CSA 在前，USA 在后） -->
     <section class="control-panel">
       <div class="panel-top-bar" style="margin-bottom: 12px; padding-bottom: 10px;">
         <span class="strategy-title">4. 历史对局流水明细 Match Log History</span>
@@ -240,10 +240,10 @@
             <tr>
               <th style="width: 15%;">时间 Time</th>
               <th style="width: 17%;">地图 Map</th>
-              <th style="width: 20%;">USA 阵营</th>
               <th style="width: 20%;">CSA 阵营</th>
+              <th style="width: 20%;">USA 阵营</th>
               <th style="width: 10%;">胜利方</th>
-              <th style="width: 10%;">伤亡 (U/C)</th>
+              <th style="width: 10%;">伤亡 (C/U)</th>
               <th style="width: 8%; text-align: center;">操作</th>
             </tr>
           </thead>
@@ -253,8 +253,8 @@
     </section>
   </div>
 
-  <script src="i18n.js?v=22"></script>
-  <script src="cloud_sync.js?v=22"></script>
-  <script src="db.js?v=22"></script>
+  <script src="i18n.js?v=24"></script>
+  <script src="cloud_sync.js?v=24"></script>
+  <script src="db.js?v=24"></script>
 </body>
 </html>

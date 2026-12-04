@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=22" />
-  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=22" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=24" />
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=24" />
   <title>War of Rights Team Balancer · 联队人数平衡器</title>
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=24" />
 </head>
 <body>
   <div class="container">
@@ -202,13 +202,13 @@
       </div>
     </section>
 
-    <!-- 3. 双方总览对比栏 -->
+    <!-- 3. 双方总览对比栏（CSA 邦联军在前 · USA 联邦军在后） -->
     <section class="summary-bar" id="summaryBar">
-      <div class="summary-card usa-card">
-        <span class="faction-badge usa-badge" data-i18n="usaBadge">USA 联邦军 Union</span>
-        <div class="stat-main" id="usaRange">0 - 0</div>
-        <div class="stat-sub" id="usaAvg"></div>
-        <div class="stat-brackets" id="usaBrackets"></div>
+      <div class="summary-card csa-card">
+        <span class="faction-badge csa-badge" data-i18n="csaBadge">CSA 邦联军 Confederate</span>
+        <div class="stat-main" id="csaRange">0 - 0</div>
+        <div class="stat-sub" id="csaAvg"></div>
+        <div class="stat-brackets" id="csaBrackets"></div>
       </div>
 
       <div class="summary-diff">
@@ -218,49 +218,16 @@
         <div class="diff-sub" id="teamDiffSummary"></div>
       </div>
 
-      <div class="summary-card csa-card">
-        <span class="faction-badge csa-badge" data-i18n="csaBadge">CSA 邦联军 Confederate</span>
-        <div class="stat-main" id="csaRange">0 - 0</div>
-        <div class="stat-sub" id="csaAvg"></div>
-        <div class="stat-brackets" id="csaBrackets"></div>
+      <div class="summary-card usa-card">
+        <span class="faction-badge usa-badge" data-i18n="usaBadge">USA 联邦军 Union</span>
+        <div class="stat-main" id="usaRange">0 - 0</div>
+        <div class="stat-sub" id="usaAvg"></div>
+        <div class="stat-brackets" id="usaBrackets"></div>
       </div>
     </section>
 
-    <!-- 4. 左右分栏输出表格 -->
+    <!-- 4. 左右分栏输出表格（CSA 邦联军在左 · USA 联邦军在右） -->
     <section class="tables-grid">
-      <!-- USA 表格 -->
-      <div class="team-panel usa-panel">
-        <div class="panel-header usa-header">
-          <h2 data-i18n="usaHeader">USA · 联邦军 (Union)</h2>
-          <span id="usaCountTag" class="count-tag">0</span>
-        </div>
-        <div class="table-wrapper">
-          <table id="usaTable">
-            <thead>
-              <tr>
-                <th data-i18n="resThRegiment">兵团 Regiment</th>
-                <th data-i18n="resThRaw">申报 Raw</th>
-                <th data-i18n="resThAdj">修正 Adj</th>
-                <th data-i18n="resThBracket">分级 Bracket</th>
-                <th>选择连队 Company</th>
-                <th data-i18n="resThStatus">状态 Status</th>
-                <th data-i18n="thAction">操作 Action</th>
-              </tr>
-            </thead>
-            <tbody id="usaTbody"></tbody>
-            <tfoot>
-              <tr>
-                <td><strong data-i18n="tfootTotal">合计 Total</strong></td>
-                <td id="usaFootRaw"><strong>0 - 0</strong></td>
-                <td id="usaFootAdj"><strong>0 - 0 (0.0)</strong></td>
-                <td id="usaFootSlots"><strong>0 槽</strong></td>
-                <td colspan="3"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-
       <!-- CSA 表格 -->
       <div class="team-panel csa-panel">
         <div class="panel-header csa-header">
@@ -287,6 +254,39 @@
                 <td id="csaFootRaw"><strong>0 - 0</strong></td>
                 <td id="csaFootAdj"><strong>0 - 0 (0.0)</strong></td>
                 <td id="csaFootSlots"><strong>0 槽</strong></td>
+                <td colspan="3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- USA 表格 -->
+      <div class="team-panel usa-panel">
+        <div class="panel-header usa-header">
+          <h2 data-i18n="usaHeader">USA · 联邦军 (Union)</h2>
+          <span id="usaCountTag" class="count-tag">0</span>
+        </div>
+        <div class="table-wrapper">
+          <table id="usaTable">
+            <thead>
+              <tr>
+                <th data-i18n="resThRegiment">兵团 Regiment</th>
+                <th data-i18n="resThRaw">申报 Raw</th>
+                <th data-i18n="resThAdj">修正 Adj</th>
+                <th data-i18n="resThBracket">分级 Bracket</th>
+                <th>选择连队 Company</th>
+                <th data-i18n="resThStatus">状态 Status</th>
+                <th data-i18n="thAction">操作 Action</th>
+              </tr>
+            </thead>
+            <tbody id="usaTbody"></tbody>
+            <tfoot>
+              <tr>
+                <td><strong data-i18n="tfootTotal">合计 Total</strong></td>
+                <td id="usaFootRaw"><strong>0 - 0</strong></td>
+                <td id="usaFootAdj"><strong>0 - 0 (0.0)</strong></td>
+                <td id="usaFootSlots"><strong>0 槽</strong></td>
                 <td colspan="3"></td>
               </tr>
             </tfoot>
@@ -325,9 +325,9 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=22"></script>
-  <script src="script.js?v=22"></script>
-  <script src="cloud_sync.js?v=22"></script>
+  <script src="i18n.js?v=24"></script>
+  <script src="script.js?v=24"></script>
+  <script src="cloud_sync.js?v=24"></script>
   <script>if (window.WoRCloudSync) window.WoRCloudSync.checkSundayZeroAutoUpload();</script>
 </body>
 </html>

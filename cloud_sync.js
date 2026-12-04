@@ -46,7 +46,6 @@ window.WoRCloudSync = {
   },
 
   saveSnapshots(snaps) {
-    // 默认保存 5 周的数据：按时间倒序保留最新 5 份周快照
     const trimmed = snaps.slice(0, MAX_WEEKLY_SNAPSHOTS);
     localStorage.setItem(STORAGE_KEY_ONLINE_SNAPSHOTS, JSON.stringify(trimmed));
     return trimmed;
@@ -65,9 +64,50 @@ window.WoRCloudSync = {
     localStorage.setItem(STORAGE_KEY_SYNC_CONFIG, JSON.stringify(cfg));
   },
 
+  // 所有访客打开网站时，自动从仓库静态路径 data/online_snapshots_5w.json 拉取最新共享战绩并合并到本地展示
+  async pullSharedFromOnline() {
+    const cfg = this.getSyncConfig();
+    const relPath = (cfg.githubPath || "data/online_snapshots_5w.json").trim();
+    const urlsToTry = [`${relPath}?t=${Date.now()}`];
+    if (cfg.githubRepo) {
+      urlsToTry.unshift(`https://raw.githubusercontent.com/${cfg.githubRepo.trim()}/main/${relPath}?t=${Date.now()}`);
+    }
+
+    for (const u of urlsToTry) {
+      try {
+        const resp = await fetch(u);
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        const remoteSnaps = Array.isArray(json.snapshots) ? json.snapshots : [];
+        if (remoteSnaps.length > 0) {
+          this.saveSnapshots(remoteSnaps);
+          const latest = remoteSnaps[0]?.payload;
+          if (latest) {
+            if (Array.isArray(latest.asiaRegimentsDb) && latest.asiaRegimentsDb.length > 0) {
+              localStorage.setItem("wor_asia_regiments_db_v1", JSON.stringify(latest.asiaRegimentsDb));
+            }
+            if (Array.isArray(latest.matchLogs)) {
+              // 按 id 合并线上战绩与本地未上传战绩，防止覆盖丢失
+              const localLogs = JSON.parse(localStorage.getItem("wor_match_winrate_logs_v1") || "[]");
+              const mapById = new Map();
+              remoteSnaps.forEach((s) => (s.payload?.matchLogs || []).forEach((m) => mapById.set(m.id, m)));
+              localLogs.forEach((m) => mapById.set(m.id, m));
+              const mergedLogs = Array.from(mapById.values());
+              localStorage.setItem("wor_match_winrate_logs_v1", JSON.stringify(mergedLogs));
+            }
+          }
+          return { pulled: true, count: remoteSnaps.length };
+        }
+      } catch (e) {}
+    }
+    return { pulled: false };
+  },
+
   async pushToGitHubIfConfigured(snapshots) {
     const cfg = this.getSyncConfig();
-    if (!cfg.githubRepo || !cfg.githubToken || !cfg.githubPath) return { synced: false, reason: "未配置 GitHub 仓库/Token" };
+    if (!cfg.githubRepo || !cfg.githubToken || !cfg.githubPath) {
+      return { synced: false, reason: "未配置 GitHub 仓库/Token（仅保存在当前浏览器）" };
+    }
 
     const apiUrl = `https://api.github.com/repos/${cfg.githubRepo.trim()}/contents/${cfg.githubPath.trim()}`;
     const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify({ retentionWeeks: MAX_WEEKLY_SNAPSHOTS, snapshots }, null, 2))));
@@ -91,7 +131,7 @@ window.WoRCloudSync = {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: `chore: auto-sync Sunday 00:00 snapshot (keep ${MAX_WEEKLY_SNAPSHOTS} weeks)`,
+        message: `chore: sync shared match & win-rate snapshot (keep ${MAX_WEEKLY_SNAPSHOTS} weeks)`,
         content: contentB64,
         ...(sha ? { sha } : {})
       })
@@ -119,8 +159,8 @@ window.WoRCloudSync = {
 
     const withoutSameWeek = snaps.filter((s) => s.weekKey !== weekKey);
     const updated = this.saveSnapshots([record, ...withoutSameWeek]);
-    await this.pushToGitHubIfConfigured(updated);
-    return { record, snapshots: updated };
+    const ghRes = await this.pushToGitHubIfConfigured(updated);
+    return { record, snapshots: updated, ghRes };
   },
 
   async checkSundayZeroAutoUpload() {

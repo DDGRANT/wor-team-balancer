@@ -27,6 +27,7 @@ function t(key, ...args) {
 
 window.addEventListener("DOMContentLoaded", async () => {
   bindLangButtons();
+  if (window.WoRCloudSync) await window.WoRCloudSync.pullSharedFromOnline();
   await loadRegimentsDb();
   loadMatchLogs();
   await populateMapDatalist();
@@ -200,6 +201,13 @@ function bindFormAndButtons() {
 
     renderQuickAddChips();
     renderAllDbTables();
+    if (window.WoRCloudSync) {
+      const cfg = window.WoRCloudSync.getSyncConfig();
+      if (cfg.githubRepo && cfg.githubToken) {
+        const res = await window.WoRCloudSync.uploadSnapshot("manual");
+        renderSyncStatusAndTable(false, res.ghRes?.synced ? "已自动同步至线上共享库" : `本地已存 (${res.ghRes?.reason || ""})`);
+      }
+    }
   });
 
   document.getElementById("addRegimentBtn").addEventListener("click", () => {
@@ -211,6 +219,13 @@ function bindFormAndButtons() {
     saveRegimentsDb();
     renderQuickAddChips();
     renderAllDbTables();
+    if (window.WoRCloudSync) {
+      const cfg = window.WoRCloudSync.getSyncConfig();
+      if (cfg.githubRepo && cfg.githubToken) {
+        const res = await window.WoRCloudSync.uploadSnapshot("manual");
+        renderSyncStatusAndTable(false, res.ghRes?.synced ? "已自动同步至线上共享库" : `本地已存 (${res.ghRes?.reason || ""})`);
+      }
+    }
   });
 
   document.getElementById("resetRegimentsBtn").addEventListener("click", () => {
@@ -219,6 +234,13 @@ function bindFormAndButtons() {
     saveRegimentsDb();
     renderQuickAddChips();
     renderAllDbTables();
+    if (window.WoRCloudSync) {
+      const cfg = window.WoRCloudSync.getSyncConfig();
+      if (cfg.githubRepo && cfg.githubToken) {
+        const res = await window.WoRCloudSync.uploadSnapshot("manual");
+        renderSyncStatusAndTable(false, res.ghRes?.synced ? "已自动同步至线上共享库" : `本地已存 (${res.ghRes?.reason || ""})`);
+      }
+    }
   });
 
   document.getElementById("addSampleMatchBtn").addEventListener("click", () => {
@@ -347,8 +369,8 @@ function renderRegimentStatsTable() {
         <td><strong>${escapeHtml(reg.tag)}</strong></td>
         <td>${reg.defaultMin}-${reg.defaultMax}</td>
         <td>${fmtRate(totWins, totGames)}</td>
-        <td>${fmtRate(usaWins, usaGames)}</td>
         <td>${fmtRate(csaWins, csaGames)}</td>
+        <td>${fmtRate(usaWins, usaGames)}</td>
         <td>${avgCas}</td>
         <td style="text-align:center;">
           <button type="button" class="del-row-btn" onclick="deleteRegimentFromDb(${idx})">删</button>
@@ -388,10 +410,10 @@ function renderMapStatsTable() {
       <tr>
         <td><strong>${escapeHtml(g.name)}</strong></td>
         <td>${g.games}</td>
-        <td>${fmtRate(g.usaWins, g.games)}</td>
         <td>${fmtRate(g.csaWins, g.games)}</td>
-        <td style="color:var(--usa-light); font-weight:600;">${avgU}</td>
+        <td>${fmtRate(g.usaWins, g.games)}</td>
         <td style="color:var(--csa-light); font-weight:600;">${avgC}</td>
+        <td style="color:var(--usa-light); font-weight:600;">${avgU}</td>
       </tr>
     `;
   }).join("");
@@ -417,10 +439,10 @@ function renderMatchHistoryTable() {
       <tr>
         <td style="font-size:0.8rem;">${escapeHtml(m.time)}</td>
         <td><strong>${escapeHtml(m.map)}</strong></td>
-        <td style="font-size:0.82rem;">${escapeHtml((m.usaTeams || []).join(", "))}</td>
         <td style="font-size:0.82rem;">${escapeHtml((m.csaTeams || []).join(", "))}</td>
+        <td style="font-size:0.82rem;">${escapeHtml((m.usaTeams || []).join(", "))}</td>
         <td>${winBadge}</td>
-        <td style="font-size:0.82rem;">U:${m.usaCas} / C:${m.csaCas}</td>
+        <td style="font-size:0.82rem;">C:${m.csaCas} / U:${m.usaCas}</td>
         <td style="text-align:center;">
           <button type="button" class="del-row-btn" onclick="deleteMatchLog('${m.id}')">删除</button>
         </td>
@@ -442,6 +464,16 @@ async function initCloudSyncSection() {
   if (!window.WoRCloudSync) return;
   const didAuto = await window.WoRCloudSync.checkSundayZeroAutoUpload();
   renderSyncStatusAndTable(didAuto);
+
+  const pullBtn = document.getElementById("pullOnlineNowBtn");
+  if (pullBtn) pullBtn.addEventListener("click", async () => {
+    const res = await window.WoRCloudSync.pullSharedFromOnline();
+    await loadRegimentsDb();
+    loadMatchLogs();
+    renderQuickAddChips();
+    renderAllDbTables();
+    renderSyncStatusAndTable(false, res.pulled ? `已从线上拉取最新 ${res.count} 周共享数据` : "未检测到远端共享文件或已是最新");
+  });
 
   document.getElementById("manualUploadSnapBtn").addEventListener("click", async () => {
     const res = await window.WoRCloudSync.uploadSnapshot("manual");

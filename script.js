@@ -768,8 +768,8 @@ function renderEntryTable() {
           <td>
             <select id="entry_lock_${row.id}" name="entry_lock_${row.id}" class="cell-select" onchange="updateEntryRow('${row.id}', 'lockedFaction', this.value)">
               <option value="" ${!row.lockedFaction ? "selected" : ""}>${escapeHtml(t("lockAuto"))}</option>
-              <option value="USA" ${row.lockedFaction === "USA" ? "selected" : ""}>${escapeHtml(t("lockUSA"))}</option>
               <option value="CSA" ${row.lockedFaction === "CSA" ? "selected" : ""}>${escapeHtml(t("lockCSA"))}</option>
+              <option value="USA" ${row.lockedFaction === "USA" ? "selected" : ""}>${escapeHtml(t("lockUSA"))}</option>
             </select>
           </td>
           <td style="text-align: center;">
@@ -1397,18 +1397,18 @@ function copyScheduleText() {
       if (!m) return;
       const att = m.attacker ? m.attacker.toUpperCase() : "Neutral";
       const def = m.defender ? m.defender.toUpperCase() : "Neutral";
-      const tPart = m.usa_tickets !== null ? ` | 票数Tickets: USA ${m.usa_tickets} vs CSA ${m.csa_tickets} | Final Push: ${m.final_push}` : "";
+      const tPart = m.usa_tickets !== null ? ` | 票数Tickets: CSA ${m.csa_tickets} vs USA ${m.usa_tickets} | Final Push: ${m.final_push}` : "";
       lines.push(`• Map ${idx + 1}: ${m.name} (${m.campaign_name || m.campaign} · ${m.mode_name || m.mode}) | 攻Att:${att} 守Def:${def}${tPart}`);
     });
   }
 
   lines.push(
     "",
-    t("exportUSA", uStats.min, uStats.max, uStats.avg.toFixed(1), uStats.countL, uStats.countM, uStats.countS),
-    ...currentState.usa.map(formatLine),
-    "",
     t("exportCSA", cStats.min, cStats.max, cStats.avg.toFixed(1), cStats.countL, cStats.countM, cStats.countS),
     ...currentState.csa.map(formatLine),
+    "",
+    t("exportUSA", uStats.min, uStats.max, uStats.avg.toFixed(1), uStats.countL, uStats.countM, uStats.countS),
+    ...currentState.usa.map(formatLine),
     "",
     t("exportDiff", Math.abs(uStats.min - cStats.min), Math.abs(uStats.max - cStats.max), teamDiff)
   );
@@ -1499,7 +1499,7 @@ function generateScheduleImage() {
         ctx.fillText(`🗺️ MAP ${idx + 1}: ${m.name} (${m.campaign_name || m.campaign})`, mx + 14, 128);
         ctx.fillStyle = "#cbd2df";
         ctx.font = `12px ${fontStack}`;
-        const tStr = m.usa_tickets !== null ? ` | USA ${m.usa_tickets} vs CSA ${m.csa_tickets} | Final Push ${m.final_push}` : "";
+        const tStr = m.usa_tickets !== null ? ` | CSA ${m.csa_tickets} vs USA ${m.usa_tickets} | Final Push ${m.final_push}` : "";
         ctx.fillText(`攻Att: ${att} / 守Def: ${def}${tStr}`, mx + 14, 152);
       } else {
         ctx.fillText(`🗺️ MAP ${idx + 1}: 未抽取 Not Drawn`, mx + 14, 140);
@@ -1508,20 +1508,20 @@ function generateScheduleImage() {
   }
 
   drawSummaryBox(
-    ctx, fontStack, 36, summaryStartY, 485, 70, "#1f4268", "#7fb3eb",
-    t("imgUSATitle"),
-    `${uStats.min} - ${uStats.max}`,
-    t("imgCardSub", uStats.avg.toFixed(1), uStats.rawMin, uStats.rawMax)
-  );
-  drawSummaryBox(
-    ctx, fontStack, 559, summaryStartY, 485, 70, "#4b4f56", "#d1b48c",
+    ctx, fontStack, 36, summaryStartY, 485, 70, "#4b4f56", "#d1b48c",
     t("imgCSATitle"),
     `${cStats.min} - ${cStats.max}`,
     t("imgCardSub", cStats.avg.toFixed(1), cStats.rawMin, cStats.rawMax)
   );
+  drawSummaryBox(
+    ctx, fontStack, 559, summaryStartY, 485, 70, "#1f4268", "#7fb3eb",
+    t("imgUSATitle"),
+    `${uStats.min} - ${uStats.max}`,
+    t("imgCardSub", uStats.avg.toFixed(1), uStats.rawMin, uStats.rawMax)
+  );
 
-  drawFactionTable(ctx, fontStack, 36, tableStartY, 485, maxRows, rowHeight, "#1f4268", t("usaHeader"), currentState.usa, uStats);
-  drawFactionTable(ctx, fontStack, 559, tableStartY, 485, maxRows, rowHeight, "#4b4f56", t("csaHeader"), currentState.csa, cStats);
+  drawFactionTable(ctx, fontStack, 36, tableStartY, 485, maxRows, rowHeight, "#4b4f56", t("csaHeader"), currentState.csa, cStats);
+  drawFactionTable(ctx, fontStack, 559, tableStartY, 485, maxRows, rowHeight, "#1f4268", t("usaHeader"), currentState.usa, uStats);
 
   if (notices.length > 0) {
     const ny = tableStartY + tableHeight + 20;
