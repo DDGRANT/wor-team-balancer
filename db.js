@@ -162,7 +162,7 @@ function bindFormAndButtons() {
   const timeInput = document.getElementById("matchTimeInput");
   if (timeInput && !timeInput.value) timeInput.value = nowStr;
 
-  document.getElementById("matchLogForm").addEventListener("submit", (e) => {
+  document.getElementById("matchLogForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const timeVal = document.getElementById("matchTimeInput").value.trim() || new Date().toLocaleString("zh-CN", { hour12: false });
     const mapVal = document.getElementById("matchMapInput").value.trim();
@@ -210,7 +210,7 @@ function bindFormAndButtons() {
     }
   });
 
-  document.getElementById("addRegimentBtn").addEventListener("click", () => {
+  document.getElementById("addRegimentBtn").addEventListener("click", async () => {
     const tag = prompt("请输入新队伍番号（如 [20thME] 或 [69thNY]）：");
     if (!tag || !tag.trim()) return;
     const minN = Math.max(0, parseInt(prompt("默认最少人数 Min：", "12"), 10) || 10);
@@ -228,7 +228,7 @@ function bindFormAndButtons() {
     }
   });
 
-  document.getElementById("resetRegimentsBtn").addEventListener("click", () => {
+  document.getElementById("resetRegimentsBtn").addEventListener("click", async () => {
     if (!confirm("确定重置为默认 9 支亚服队伍吗？")) return;
     regimentsDb = JSON.parse(JSON.stringify(DEFAULT_ASIA_REGIMENTS));
     saveRegimentsDb();
