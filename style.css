@@ -624,3 +624,101 @@ tr.row-disabled { opacity: 0.55; background: rgba(217, 83, 79, 0.05); }
 @media (max-width: 600px) {
   .strategy-cards, .mode-selector-grid { grid-template-columns: 1fr; }
 }
+
+
+/* v26 极简清爽主界面与弹窗样式 */
+.compact-bar {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.compact-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-count {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--gold-accent);
+  border: 1px solid rgba(200, 162, 82, 0.45);
+  border-radius: 12px;
+  padding: 0 7px;
+  font-size: 0.76rem;
+  margin-left: 4px;
+  font-weight: 700;
+}
+
+.strategy-pills {
+  display: inline-flex;
+  background: #13171d;
+  border: 1px solid #2e3644;
+  border-radius: 6px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.strategy-card.mini-pill {
+  padding: 5px 11px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  align-items: center;
+  gap: 6px;
+}
+.strategy-card.mini-pill:hover {
+  background: #1c212a;
+  border-color: #3d4656;
+}
+.strategy-card.mini-pill.active {
+  background: rgba(200, 162, 82, 0.18);
+  border-color: var(--gold-accent);
+  box-shadow: none;
+}
+.strategy-card.mini-pill .strategy-name {
+  font-size: 0.83rem;
+  margin-bottom: 0;
+}
+
+.maps-strip {
+  background: #161a22;
+  border: 1px solid #2c3442;
+  border-left: 3px solid #3a6ea5;
+  border-radius: 6px;
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.map-chip-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1d232d;
+  border: 1px solid #323c4c;
+  border-radius: 5px;
+  padding: 3px 10px;
+}
+
+.modal-lg .modal-content {
+  max-width: 960px;
+}
+.modal-body.left-align {
+  text-align: left;
+  background: var(--bg-panel);
+}

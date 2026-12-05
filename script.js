@@ -293,6 +293,64 @@ window.addEventListener("DOMContentLoaded", async () => {
   renderSyncedMatchMaps();
   const syncBtn = document.getElementById("syncMapsBtn");
   if (syncBtn) syncBtn.addEventListener("click", renderSyncedMatchMaps);
+
+  // v26 弹窗开关绑定
+  const rosterModal = document.getElementById("rosterModal");
+  const auditModal = document.getElementById("auditModal");
+
+  const openRosterBtn = document.getElementById("openRosterModalBtn");
+  if (openRosterBtn && rosterModal) {
+    openRosterBtn.addEventListener("click", () => {
+      renderAsiaDbChips();
+      renderEntryTable();
+      rosterModal.classList.remove("hidden");
+    });
+  }
+  const closeRosterBtn = document.getElementById("closeRosterModalBtn");
+  if (closeRosterBtn && rosterModal) {
+    closeRosterBtn.addEventListener("click", () => rosterModal.classList.add("hidden"));
+  }
+  const applyRosterBtn = document.getElementById("applyRosterAndBalanceBtn");
+  if (applyRosterBtn && rosterModal) {
+    applyRosterBtn.addEventListener("click", () => {
+      runBalance();
+      rosterModal.classList.add("hidden");
+    });
+  }
+
+  const openAuditBtn = document.getElementById("openAuditModalBtn");
+  if (openAuditBtn && auditModal) {
+    openAuditBtn.addEventListener("click", () => {
+      renderAuditTable();
+      auditModal.classList.remove("hidden");
+    });
+  }
+  const closeAuditBtn = document.getElementById("closeAuditModalBtn");
+  if (closeAuditBtn && auditModal) {
+    closeAuditBtn.addEventListener("click", () => auditModal.classList.add("hidden"));
+  }
+  const applyAuditBtn = document.getElementById("applyAuditAndBalanceBtn");
+  if (applyAuditBtn && auditModal) {
+    applyAuditBtn.addEventListener("click", () => {
+      runBalance();
+      auditModal.classList.add("hidden");
+    });
+  }
+
+  [rosterModal, auditModal].forEach((m) => {
+    if (!m) return;
+    m.addEventListener("click", (e) => {
+      if (e.target === m) m.classList.add("hidden");
+    });
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (rosterModal) rosterModal.classList.add("hidden");
+      if (auditModal) auditModal.classList.add("hidden");
+    }
+  });
+
   bindLanguageButtons();
   bindStrategyCards();
   loadFromAutoSave();
@@ -650,6 +708,8 @@ function getBracketShortLabel(bracket) {
 }
 
 function renderAuditTable() {
+  const auditBadge = document.getElementById("auditBadgeCount");
+  if (auditBadge) auditBadge.textContent = `${auditRules.length} 条`;
   if (!auditTbody) return;
   if (auditRules.length === 0) {
     auditTbody.innerHTML = `<tr class="empty-row"><td colspan="5">${escapeHtml(t("emptyAuditRow"))}</td></tr>`;
@@ -731,6 +791,9 @@ window.deleteAuditRow = function (id) {
 };
 
 function renderEntryTable() {
+  const validCount = entryRows.filter((r) => r.name.trim() !== "").length;
+  const rosterBadge = document.getElementById("rosterBadgeCount");
+  if (rosterBadge) rosterBadge.textContent = `${validCount} 队`;
   if (!entryTbody) return;
   if (entryRows.length === 0) {
     entryRows.push(createEmptyRow());

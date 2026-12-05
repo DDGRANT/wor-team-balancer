@@ -33,6 +33,26 @@ window.addEventListener("DOMContentLoaded", async () => {
   await populateMapDatalist();
   renderQuickAddChips();
   bindFormAndButtons();
+
+  const logMatchModal = document.getElementById("logMatchModal");
+  const cloudSyncModal = document.getElementById("cloudSyncModal");
+  const openLogBtn = document.getElementById("openLogMatchModalBtn");
+  const closeLogBtn = document.getElementById("closeLogMatchModalBtn");
+  const openCloudBtn = document.getElementById("openCloudSyncModalBtn");
+  const closeCloudBtn = document.getElementById("closeCloudSyncModalBtn");
+
+  if (openLogBtn && logMatchModal) openLogBtn.addEventListener("click", () => logMatchModal.classList.remove("hidden"));
+  if (closeLogBtn && logMatchModal) closeLogBtn.addEventListener("click", () => logMatchModal.classList.add("hidden"));
+  if (openCloudBtn && cloudSyncModal) openCloudBtn.addEventListener("click", () => cloudSyncModal.classList.remove("hidden"));
+  if (closeCloudBtn && cloudSyncModal) closeCloudBtn.addEventListener("click", () => cloudSyncModal.classList.add("hidden"));
+
+  [logMatchModal, cloudSyncModal].forEach((m) => {
+    if (!m) return;
+    m.addEventListener("click", (e) => {
+      if (e.target === m) m.classList.add("hidden");
+    });
+  });
+
   renderAllDbTables();
   await initCloudSyncSection();
 });
@@ -201,6 +221,8 @@ function bindFormAndButtons() {
 
     renderQuickAddChips();
     renderAllDbTables();
+    const lm = document.getElementById("logMatchModal");
+    if (lm) lm.classList.add("hidden");
     if (window.WoRCloudSync) {
       const cfg = window.WoRCloudSync.getSyncConfig();
       if (cfg.githubRepo && cfg.githubToken) {
@@ -219,6 +241,8 @@ function bindFormAndButtons() {
     saveRegimentsDb();
     renderQuickAddChips();
     renderAllDbTables();
+    const lm = document.getElementById("logMatchModal");
+    if (lm) lm.classList.add("hidden");
     if (window.WoRCloudSync) {
       const cfg = window.WoRCloudSync.getSyncConfig();
       if (cfg.githubRepo && cfg.githubToken) {
@@ -234,6 +258,8 @@ function bindFormAndButtons() {
     saveRegimentsDb();
     renderQuickAddChips();
     renderAllDbTables();
+    const lm = document.getElementById("logMatchModal");
+    if (lm) lm.classList.add("hidden");
     if (window.WoRCloudSync) {
       const cfg = window.WoRCloudSync.getSyncConfig();
       if (cfg.githubRepo && cfg.githubToken) {
@@ -472,6 +498,8 @@ async function initCloudSyncSection() {
     loadMatchLogs();
     renderQuickAddChips();
     renderAllDbTables();
+    const lm = document.getElementById("logMatchModal");
+    if (lm) lm.classList.add("hidden");
     renderSyncStatusAndTable(false, res.pulled ? `已从线上拉取最新 ${res.count} 周共享数据` : "未检测到远端共享文件或已是最新");
   });
 
@@ -513,6 +541,8 @@ async function initCloudSyncSection() {
 
 function renderSyncStatusAndTable(didAuto, extraMsg = "") {
   const snaps = window.WoRCloudSync.loadSnapshots();
+  const sb = document.getElementById("snapBadgeCount");
+  if (sb) sb.textContent = `${snaps.length}/5`;
   const wkKey = window.WoRCloudSync.getCurrentSundayWeekKey();
   const subEl = document.getElementById("syncStatusSub");
   if (subEl) {
@@ -555,6 +585,8 @@ window.restoreOnlineSnap = async function (snapId) {
     loadMatchLogs();
     renderQuickAddChips();
     renderAllDbTables();
+    const lm = document.getElementById("logMatchModal");
+    if (lm) lm.classList.add("hidden");
     renderSyncStatusAndTable(false, "已从线上快照恢复本地数据");
   }
 };

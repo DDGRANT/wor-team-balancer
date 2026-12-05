@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=24" />
-  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=24" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=26" />
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=26" />
   <title>War of Rights Team Balancer · 联队人数平衡器</title>
-  <link rel="stylesheet" href="style.css?v=24" />
+  <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
   <div class="container">
@@ -24,181 +24,63 @@
       </div>
     </nav>
 
-    <header class="header">
+    <header class="header" style="padding-bottom: 12px; margin-bottom: 14px;">
       <h1 data-i18n="title">WAR OF RIGHTS · 联队人数平衡器 Team Balancer</h1>
-      <p class="subtitle" data-i18n="subtitle">表格录入 · 虚报/少报修正与公示 · 分级区间配平 · 一键生成双语战报长图 | Table Entry · Audit Disclosure · Bracket Balance</p>
+      <p class="subtitle">CSA 南军在前 · USA 北军在后 · 点击下方按钮弹窗录入参战兵团，主屏专注查看双方配平与导出战报</p>
     </header>
 
-    <!-- 1. 主控制与兵团录入面板 -->
-    <section class="control-panel">
-      <div class="panel-top-bar">
-        <div class="tab-group">
-          <button id="tabTableBtn" class="tab-btn active" type="button" data-i18n="tabTable">📊 表格录入 Table Entry</button>
-          <button id="tabTextBtn" class="tab-btn" type="button" data-i18n="tabText">📝 文本批量粘贴 Bulk Paste</button>
-        </div>
-
-        <div class="memory-bar">
-          <span id="saveIndicator" class="save-indicator">● 已启用自动本地记忆 Auto-Save Active</span>
-          <button id="savePresetBtn" class="btn btn-outline-sm" type="button" data-i18n="btnSavePreset">💾 存为常用 Save Preset</button>
-          <button id="loadPresetBtn" class="btn btn-outline-sm" type="button" data-i18n="btnLoadPreset">📂 载入常用 Load Preset</button>
-          <button id="exportJsonBtn" class="btn btn-outline-sm" type="button" data-i18n="btnExportJson">⬇️ 导出 Export JSON</button>
-          <button id="importJsonBtn" class="btn btn-outline-sm" type="button" data-i18n="btnImportJson">⬆️ 导入 Import JSON</button>
-          <input type="file" id="importJsonInput" accept=".json" class="hidden" />
-        </div>
+    <!-- 1. 极简主操作栏：弹窗录入兵团 + 弹窗修正规则 + 配平策略 + 一键平衡 -->
+    <section class="compact-bar">
+      <div class="compact-group">
+        <button id="openRosterModalBtn" type="button" class="btn btn-primary" style="padding: 8px 15px;">
+          📝 录入/点选参战兵团 <span id="rosterBadgeCount" class="pill-count" style="background:#14171c; color:#c8a252;">0 队</span>
+        </button>
+        <button id="openAuditModalBtn" type="button" class="btn btn-secondary" style="padding: 8px 13px;">
+          ⚖️ 虚报/少报修正档案 <span id="auditBadgeCount" class="pill-count">0 条</span>
+        </button>
+        <button id="sampleBtn" class="btn btn-outline-sm" type="button" data-i18n="btnSample">填入示例</button>
+        <button id="clearBtn" class="btn btn-danger-outline" style="padding: 5px 10px; font-size: 0.8rem;" type="button" data-i18n="btnClear">清空</button>
       </div>
 
-
-      <!-- 亚服常驻兵团数据库快捷栏 -->
-      <div style="background:#151921; border:1px solid #2e3746; border-radius:6px; padding:12px 14px; margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span style="font-weight:700; color:var(--gold-accent); font-size:0.9rem;">🌏 亚服常驻兵团库 Asia Regiments DB（点击加入报名表，支持新增保存自定义新团）</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="loadAllAsiaBtn" type="button" class="btn btn-primary" style="padding:4px 12px; font-size:0.8rem;">⚡ 一键填入全部亚服常驻团 Load All Asia Teams</button>
-            <button id="addRegToDbBtn" type="button" class="btn btn-outline-sm">+ 收录新团进数据库 Add to DB</button>
-            <button id="resetAsiaDbBtn" type="button" class="btn btn-outline-sm" title="恢复默认9支亚服队伍">重置默认库</button>
+      <div class="compact-group">
+        <div class="strategy-pills" id="strategyCards" title="选择配平策略">
+          <div class="strategy-card mini-pill active" data-mode="pure" tabindex="0">
+            <span>⚖️</span>
+            <span class="strategy-name" data-i18n="modePureTitle">纯平衡</span>
+          </div>
+          <div class="strategy-card mini-pill" data-mode="bracket" tabindex="0">
+            <span>🛡️</span>
+            <span class="strategy-name" data-i18n="modeBracketTitle">分级平衡</span>
+          </div>
+          <div class="strategy-card mini-pill" data-mode="small_comp" tabindex="0">
+            <span>✨</span>
+            <span class="strategy-name" data-i18n="modeSmallCompTitle">小战队补偿</span>
           </div>
         </div>
-        <div id="asiaDbChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-      </div>
 
-      <!-- 模式 A：表格输入区域 -->
-      <div id="tableInputView" class="input-view">
-        <div class="input-table-wrapper">
-          <table class="entry-table">
-            <thead>
-              <tr>
-                <th style="width: 26%;" data-i18n="thRegiment">兵团番号 Regiment Tag</th>
-                <th style="width: 13%;" data-i18n="thMin">申报下限 Min</th>
-                <th style="width: 13%;" data-i18n="thMax">申报上限 Max</th>
-                <th style="width: 24%;" data-i18n="thAdjusted">修正预估 & 分级 Adj & Bracket</th>
-                <th style="width: 16%;" data-i18n="thLock">阵营锁定 Faction Lock</th>
-                <th style="width: 8%; text-align: center;" data-i18n="thAction">操作 Action</th>
-              </tr>
-            </thead>
-            <tbody id="entryTbody"></tbody>
-          </table>
-        </div>
-
-        <div class="table-actions-row">
-          <button id="addRowBtn" class="btn btn-secondary" type="button" data-i18n="btnAddRow">+ 添加一行 Add Row</button>
-          <span class="hint" data-i18n="hintTable">提示：若下方“修正档案”中的兵团会自动折算并划分大/中/小型分级 | Tip: Regiments in Audit table are auto-adjusted & bracketed</span>
-        </div>
-      </div>
-
-      <!-- 模式 B：文本批量粘贴区域 -->
-      <div id="textInputView" class="input-view hidden">
-        <div class="label-row">
-          <label for="rosterInput" data-i18n="labelRosterInput">批量粘贴报名文本（每行一个，自动同步至表格 Paste Roster）：</label>
-          <span class="hint" data-i18n-html="hintTextFormat">支持格式 Formats：<code>[18thVA]15-20</code>、<code>[HD] 25~30 USA</code>、<code>散人 Pubs 10</code></span>
-        </div>
-        <textarea id="rosterInput" rows="7" placeholder="[18thVA]15-20
-[HD]25-30
-[1stTX]12-16
-[69thNY]18-22
-[4thVA]10-14 CSA"></textarea>
-        <div class="table-actions-row">
-          <button id="parseToTableBtn" class="btn btn-secondary" type="button" data-i18n="btnParseToTable">📥 解析并同步到表格 Parse & Sync</button>
-          <span class="hint" data-i18n="hintParseSync">解析后自动切换回表格模式微调 | Auto-switches back to Table Entry</span>
-        </div>
-      </div>
-
-      <!-- 配平策略卡片选择区 -->
-      <div class="strategy-section">
-        <div class="strategy-header-row">
-          <span class="strategy-title" data-i18n="strategySectionTitle">⚖️ 配平策略 Draw / Balance Mode</span>
-          <span class="bracket-rule-badge" data-i18n="bracketRuleDesc">分级规则：中位数>26=大型(2槽) >16=中型(1槽) 其余=小型(1槽) | Bracket: mid>26=Large(2), >16=Medium(1), else=Small(1)</span>
-        </div>
-
-        <div class="strategy-cards" id="strategyCards">
-          <div class="strategy-card active" data-mode="pure" tabindex="0">
-            <div class="strategy-icon">⚖️</div>
-            <div class="strategy-body">
-              <div class="strategy-name" data-i18n="modePureTitle">纯平衡 Pure Balance</div>
-              <div class="strategy-desc" data-i18n="modePureDesc">只根据人数上限和中位数平衡，不考虑战队分级 Balance by max & mid only, no brackets</div>
-            </div>
-          </div>
-
-          <div class="strategy-card" data-mode="bracket" tabindex="0">
-            <div class="strategy-icon">🛡️</div>
-            <div class="strategy-body">
-              <div class="strategy-name" data-i18n="modeBracketTitle">分级平衡 Bracket Balance</div>
-              <div class="strategy-desc" data-i18n="modeBracketDesc">先平衡人数，再平衡各级战队数，两队数量差<=2 Balance brackets, team count diff <=2</div>
-            </div>
-          </div>
-
-          <div class="strategy-card" data-mode="small_comp" tabindex="0">
-            <div class="strategy-icon">✨</div>
-            <div class="strategy-body">
-              <div class="strategy-name" data-i18n="modeSmallCompTitle">小战队补偿 Small Team Comp</div>
-              <div class="strategy-desc" data-i18n="modeSmallCompDesc">先选出小型战队作为种子，其余分级平衡后补入 Seed small team, then bracket balance</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 底部执行工具栏 -->
-      <div class="toolbar">
-        <div class="current-mode-hint">
-          <span id="activeModeTag" class="active-mode-pill">当前策略 Active Mode：纯平衡 Pure Balance</span>
-        </div>
-
-        <div class="btn-group">
-          <button id="sampleBtn" class="btn btn-secondary" type="button" data-i18n="btnSample">填入示例 Sample</button>
-          <button id="clearBtn" class="btn btn-danger-outline" type="button" data-i18n="btnClear">清空报名表 Clear</button>
-          <button id="balanceBtn" class="btn btn-primary" type="button" data-i18n="btnBalance">⚔️ 开始自动平衡 Auto Balance</button>
-        </div>
-      </div>
-
-      <div id="parseWarning" class="warning-box hidden"></div>
-    </section>
-
-    <!-- 2. 虚报 / 少报人数修正档案与公示面板 -->
-    <section class="control-panel audit-panel">
-      <div class="audit-header">
-        <div>
-          <h3 data-i18n="auditTitle">⚖️ 兵团虚报 / 少报人数修正档案 Audit & Public Disclosure（公开公示 · 自动记忆）</h3>
-          <p class="hint" data-i18n-html="auditFormula">公式 Formula：<strong>修正后人数 Adjusted = round(申报 Reported × 系数 Factor + 增减 Offset)</strong>。例如虚报 20% 填 <code>0.80</code>；多报 3 人填 <code>-3</code>。</p>
-        </div>
-        <button id="addAuditBtn" class="btn btn-secondary" type="button" data-i18n="btnAddAudit">+ 新增规则 Add Rule</button>
-      </div>
-
-      <div class="input-table-wrapper audit-table-wrapper">
-        <table class="entry-table">
-          <thead>
-            <tr>
-              <th style="width: 22%;" data-i18n="thAuditTag">兵团番号 Regiment Tag</th>
-              <th style="width: 15%;" data-i18n="thAuditFactor">人数系数 Factor</th>
-              <th style="width: 15%;" data-i18n="thAuditDelta">固定增减 Offset</th>
-              <th style="width: 38%;" data-i18n="thAuditReason">公开公示说明 Public Reason</th>
-              <th style="width: 10%; text-align: center;" data-i18n="thAction">操作 Action</th>
-            </tr>
-          </thead>
-          <tbody id="auditTbody"></tbody>
-        </table>
+        <button id="balanceBtn" class="btn btn-gold" type="button" style="padding: 8px 16px; font-weight: 700;" data-i18n="btnBalance">⚔️ 重新平衡</button>
       </div>
     </section>
 
-
-    <!-- 2.5 本场抽取的两张比赛地图联动栏（来自地图抽取页） -->
-    <section class="control-panel" style="border-left: 4px solid #3a6ea5; padding: 14px 18px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 10px;">
-        <span style="font-weight: 700; color: var(--gold-accent); font-size: 0.96rem;">🗺️ 本场两张比赛地图 Match Maps（自动读取抽图结果并并入战报）</span>
-        <div class="btn-group">
-          <button id="syncMapsBtn" type="button" class="btn btn-outline-sm">🔄 刷新同步抽图结果 Sync Maps</button>
-          <a href="draw.html" class="btn btn-outline-sm">🎲 前往抽取地图 Go to Map Draw →</a>
-        </div>
+    <!-- 2. 紧凑型本场地图状态条 -->
+    <section class="maps-strip">
+      <div class="compact-group">
+        <strong style="color: var(--gold-accent);">🗺️ 本场地图：</strong>
+        <span class="map-chip-inline">
+          <span style="color:var(--csa-light); font-weight:700;">MAP 1:</span>
+          <span id="idxMap1Title">未抽取</span>
+          <span id="idxMap1Meta" class="hint" style="font-size:0.75rem;"></span>
+        </span>
+        <span class="map-chip-inline">
+          <span style="color:var(--usa-light); font-weight:700;">MAP 2:</span>
+          <span id="idxMap2Title">未抽取</span>
+          <span id="idxMap2Meta" class="hint" style="font-size:0.75rem;"></span>
+        </span>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-        <div style="background:#14181f; border:1px solid #2c3442; border-radius:6px; padding:10px 12px;">
-          <span class="faction-badge usa-badge" style="margin-bottom:3px;">MAP 1 · 第一局</span>
-          <div id="idxMap1Title" style="font-weight:700; color:#e6e8ec; font-size:0.95rem;">尚未抽取（请前往地图抽取页抽取）</div>
-          <div id="idxMap1Meta" class="hint" style="font-size:0.78rem;">-</div>
-        </div>
-        <div style="background:#14181f; border:1px solid #2c3442; border-radius:6px; padding:10px 12px;">
-          <span class="faction-badge csa-badge" style="margin-bottom:3px;">MAP 2 · 第二局</span>
-          <div id="idxMap2Title" style="font-weight:700; color:#e6e8ec; font-size:0.95rem;">尚未抽取（请前往地图抽取页抽取）</div>
-          <div id="idxMap2Meta" class="hint" style="font-size:0.78rem;">-</div>
-        </div>
+      <div class="compact-group">
+        <span id="saveIndicator" class="save-indicator" style="font-size:0.76rem;">● 已自动记忆</span>
+        <button id="syncMapsBtn" type="button" class="btn-outline-sm" style="padding:3px 8px; font-size:0.76rem;">🔄 同步抽图</button>
+        <a href="draw.html" class="btn-outline-sm" style="padding:3px 8px; font-size:0.76rem; text-decoration:none;">🎲 去抽图 →</a>
       </div>
     </section>
 
@@ -308,6 +190,122 @@
       <span id="copyStatus" class="copy-status"></span>
     </section>
 
+    <!-- ========================================== -->
+    <!-- 弹窗 1：兵团报名与常驻库快捷录入弹窗 -->
+    <!-- ========================================== -->
+    <div id="rosterModal" class="modal modal-lg hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>📝 录入参战兵团 & 亚服常驻库快捷点选 Roster Entry</h3>
+          <button id="closeRosterModalBtn" class="btn btn-secondary" type="button">完成并关闭 ✕</button>
+        </div>
+        <div class="modal-body left-align">
+          <div class="panel-top-bar" style="margin-bottom: 12px; padding-bottom: 10px;">
+            <div class="tab-group">
+              <button id="tabTableBtn" class="tab-btn active" type="button" data-i18n="tabTable">📊 表格录入 Table Entry</button>
+              <button id="tabTextBtn" class="tab-btn" type="button" data-i18n="tabText">📝 文本批量粘贴 Bulk Paste</button>
+            </div>
+            <div class="memory-bar">
+              <button id="savePresetBtn" class="btn btn-outline-sm" type="button" data-i18n="btnSavePreset">💾 存为常用</button>
+              <button id="loadPresetBtn" class="btn btn-outline-sm" type="button" data-i18n="btnLoadPreset">📂 载入常用</button>
+              <button id="exportJsonBtn" class="btn btn-outline-sm" type="button" data-i18n="btnExportJson">⬇️ 导出 JSON</button>
+              <button id="importJsonBtn" class="btn btn-outline-sm" type="button" data-i18n="btnImportJson">⬆️ 导入 JSON</button>
+              <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+            </div>
+          </div>
+
+          <!-- 亚服常驻兵团快捷栏 -->
+          <div style="background:#151921; border:1px solid #2e3746; border-radius:6px; padding:10px 12px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <span style="font-weight:700; color:var(--gold-accent); font-size:0.86rem;">🌏 亚服常驻兵团库（点击加入或移出报名表）</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="loadAllAsiaBtn" type="button" class="btn btn-primary" style="padding:3px 10px; font-size:0.78rem;">⚡ 一键全选常驻团</button>
+                <button id="addRegToDbBtn" type="button" class="btn btn-outline-sm" style="padding:3px 8px; font-size:0.78rem;">+ 收录新团进库</button>
+                <button id="resetAsiaDbBtn" type="button" class="btn btn-outline-sm" style="padding:3px 8px; font-size:0.78rem;">重置默认库</button>
+              </div>
+            </div>
+            <div id="asiaDbChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+
+          <!-- 表格输入区域 -->
+          <div id="tableInputView" class="input-view">
+            <div class="input-table-wrapper" style="max-height: 310px;">
+              <table class="entry-table">
+                <thead>
+                  <tr>
+                    <th style="width: 26%;" data-i18n="thRegiment">兵团番号 Regiment Tag</th>
+                    <th style="width: 13%;" data-i18n="thMin">申报下限 Min</th>
+                    <th style="width: 13%;" data-i18n="thMax">申报上限 Max</th>
+                    <th style="width: 24%;" data-i18n="thAdjusted">修正预估 & 分级</th>
+                    <th style="width: 16%;" data-i18n="thLock">阵营锁定</th>
+                    <th style="width: 8%; text-align: center;" data-i18n="thAction">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="entryTbody"></tbody>
+              </table>
+            </div>
+            <div class="table-actions-row">
+              <button id="addRowBtn" class="btn btn-secondary" type="button" data-i18n="btnAddRow">+ 添加一行 Add Row</button>
+              <span class="hint" style="font-size:0.78rem;">分级规则：中位数 &gt;26 大型(2槽)，&gt;16 中型(1槽)，其余小型(1槽)</span>
+            </div>
+          </div>
+
+          <!-- 文本批量粘贴区域 -->
+          <div id="textInputView" class="input-view hidden">
+            <div class="label-row">
+              <label for="rosterInput" data-i18n="labelRosterInput">批量粘贴报名文本（每行一个）：</label>
+              <span class="hint" data-i18n-html="hintTextFormat">支持格式：<code>[18thVA]15-20</code>、<code>[HD] 25~30 CSA</code></span>
+            </div>
+            <textarea id="rosterInput" rows="6" placeholder="[18thVA]15-20&#10;[HD]25-30&#10;[1stTX]12-16"></textarea>
+            <div class="table-actions-row">
+              <button id="parseToTableBtn" class="btn btn-secondary" type="button" data-i18n="btnParseToTable">📥 解析并同步到表格</button>
+            </div>
+          </div>
+
+          <div id="parseWarning" class="warning-box hidden"></div>
+        </div>
+        <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="hint" style="font-size:0.8rem;">修改人数后点击右侧按钮即可自动重新配平</span>
+          <button id="applyRosterAndBalanceBtn" class="btn btn-primary" type="button">⚔️ 保存并立即自动平衡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 弹窗 2：虚报 / 少报人数修正档案弹窗 -->
+    <!-- ========================================== -->
+    <div id="auditModal" class="modal modal-lg hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 data-i18n="auditTitle">⚖️ 兵团虚报 / 少报人数修正档案 Audit & Public Disclosure</h3>
+          <button id="closeAuditModalBtn" class="btn btn-secondary" type="button">关闭 ✕</button>
+        </div>
+        <div class="modal-body left-align">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <p class="hint" data-i18n-html="auditFormula">公式：<strong>修正人数 = round(申报 × 系数 + 增减)</strong>。例如虚报 20% 填 <code>0.80</code>；多报 3 人填 <code>-3</code>。</p>
+            <button id="addAuditBtn" class="btn btn-secondary" type="button" data-i18n="btnAddAudit">+ 新增规则 Add Rule</button>
+          </div>
+          <div class="input-table-wrapper" style="max-height: 320px;">
+            <table class="entry-table">
+              <thead>
+                <tr>
+                  <th style="width: 22%;" data-i18n="thAuditTag">兵团番号 Regiment Tag</th>
+                  <th style="width: 15%;" data-i18n="thAuditFactor">人数系数 Factor</th>
+                  <th style="width: 15%;" data-i18n="thAuditDelta">固定增减 Offset</th>
+                  <th style="width: 38%;" data-i18n="thAuditReason">公开公示说明 Public Reason</th>
+                  <th style="width: 10%; text-align: center;" data-i18n="thAction">操作</th>
+                </tr>
+              </thead>
+              <tbody id="auditTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="applyAuditAndBalanceBtn" class="btn btn-primary" type="button">✅ 应用修正并重新平衡</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 图片预览弹窗 -->
     <div id="imageModal" class="modal hidden">
       <div class="modal-content">
@@ -325,9 +323,9 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=24"></script>
-  <script src="script.js?v=24"></script>
-  <script src="cloud_sync.js?v=24"></script>
+  <script src="i18n.js?v=26"></script>
+  <script src="script.js?v=26"></script>
+  <script src="cloud_sync.js?v=26"></script>
   <script>if (window.WoRCloudSync) window.WoRCloudSync.checkSundayZeroAutoUpload();</script>
 </body>
 </html>
