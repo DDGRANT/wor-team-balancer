@@ -90,69 +90,15 @@ window.updateTeamRole = function (faction, teamId, roleVal) {
 const STORAGE_KEY_ASIA_DB = "wor_asia_regiments_db_v1";
 
 const DEFAULT_ASIA_REGIMENTS = [
-  {
-    "tag": "[1stNC]",
-    "defaultMin": 12,
-    "defaultMax": 16,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[BEF]",
-    "defaultMin": 15,
-    "defaultMax": 20,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[FEX]",
-    "defaultMin": 15,
-    "defaultMax": 20,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[NYV]",
-    "defaultMin": 12,
-    "defaultMax": 16,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "(NOV)",
-    "defaultMin": 10,
-    "defaultMax": 15,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[18thVA]",
-    "defaultMin": 15,
-    "defaultMax": 20,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[36thOH]",
-    "defaultMin": 12,
-    "defaultMax": 16,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[10thSC]",
-    "defaultMin": 10,
-    "defaultMax": 15,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  },
-  {
-    "tag": "[79thNY]",
-    "defaultMin": 12,
-    "defaultMax": 16,
-    "defaultLock": "",
-    "note": "亚服常驻团"
-  }
+  { "tag": "[1stNC]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[BEF]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[FEX]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[NYV]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "(NOV)", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[18thVA]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[36thOH]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[10thSC]", "defaultLock": "", "note": "亚服常驻团" },
+  { "tag": "[79thNY]", "defaultLock": "", "note": "亚服常驻团" }
 ];
 
 let asiaRegimentDb = [];
@@ -229,20 +175,14 @@ window.toggleAsiaRegimentInTable = function (idx) {
     entryRows.push({
       id: genId(),
       name: reg.tag,
-      min: reg.defaultMin,
-      max: reg.defaultMax,
+      min: 0,
+      max: 0,
       lockedFaction: reg.defaultLock || null
     });
   }
   renderEntryTable();
   renderAsiaDbChips();
-  // 若该队伍在亚服常驻库中，顺便记忆其最新人数区间作为下次默认值
-  const dbMatch = asiaRegimentDb.find((d) => normalizeTag(d.tag) === normalizeTag(row.name));
-  if (dbMatch && (field === "min" || field === "max")) {
-    dbMatch.defaultMin = row.min;
-    dbMatch.defaultMax = row.max;
-    saveAsiaDb();
-  }
+
   renderAsiaDbChips();
   saveToAutoSave();
 };
@@ -260,8 +200,8 @@ function loadAllAsiaRegiments() {
   entryRows = asiaRegimentDb.map((reg) => ({
     id: genId(),
     name: reg.tag,
-    min: reg.defaultMin,
-    max: reg.defaultMax,
+    min: 0,
+    max: 0,
     lockedFaction: reg.defaultLock || null
   }));
   renderEntryTable();
@@ -764,13 +704,7 @@ window.updateAuditRow = function (id, field, value) {
   }
 
   renderEntryTable();
-  // 若该队伍在亚服常驻库中，顺便记忆其最新人数区间作为下次默认值
-  const dbMatch = asiaRegimentDb.find((d) => normalizeTag(d.tag) === normalizeTag(row.name));
-  if (dbMatch && (field === "min" || field === "max")) {
-    dbMatch.defaultMin = row.min;
-    dbMatch.defaultMax = row.max;
-    saveAsiaDb();
-  }
+
   renderAsiaDbChips();
   saveToAutoSave();
 };
@@ -779,13 +713,7 @@ window.deleteAuditRow = function (id) {
   auditRules = auditRules.filter((r) => r.id !== id);
   renderAuditTable();
   renderEntryTable();
-  // 若该队伍在亚服常驻库中，顺便记忆其最新人数区间作为下次默认值
-  const dbMatch = asiaRegimentDb.find((d) => normalizeTag(d.tag) === normalizeTag(row.name));
-  if (dbMatch && (field === "min" || field === "max")) {
-    dbMatch.defaultMin = row.min;
-    dbMatch.defaultMax = row.max;
-    saveAsiaDb();
-  }
+
   renderAsiaDbChips();
   saveToAutoSave();
 };
@@ -878,13 +806,7 @@ window.updateEntryRow = function (id, field, value) {
     previewEl.className = `adj-preview ${isModified ? "modified" : ""}`;
   }
 
-  // 若该队伍在亚服常驻库中，顺便记忆其最新人数区间作为下次默认值
-  const dbMatch = asiaRegimentDb.find((d) => normalizeTag(d.tag) === normalizeTag(row.name));
-  if (dbMatch && (field === "min" || field === "max")) {
-    dbMatch.defaultMin = row.min;
-    dbMatch.defaultMax = row.max;
-    saveAsiaDb();
-  }
+
   renderAsiaDbChips();
   saveToAutoSave();
 };
@@ -895,13 +817,7 @@ window.deleteEntryRow = function (id) {
     entryRows.push(createEmptyRow());
   }
   renderEntryTable();
-  // 若该队伍在亚服常驻库中，顺便记忆其最新人数区间作为下次默认值
-  const dbMatch = asiaRegimentDb.find((d) => normalizeTag(d.tag) === normalizeTag(row.name));
-  if (dbMatch && (field === "min" || field === "max")) {
-    dbMatch.defaultMin = row.min;
-    dbMatch.defaultMax = row.max;
-    saveAsiaDb();
-  }
+
   renderAsiaDbChips();
   saveToAutoSave();
 };
@@ -1214,13 +1130,7 @@ window.swapTeamFaction = function (teamId, fromFaction) {
   const [movedTeam] = sourceList.splice(idx, 1);
   currentState[toFaction].push(movedTeam);
   renderResultTables();
-  // 若该队伍在亚服常驻库中，顺便记忆其最新人数区间作为下次默认值
-  const dbMatch = asiaRegimentDb.find((d) => normalizeTag(d.tag) === normalizeTag(row.name));
-  if (dbMatch && (field === "min" || field === "max")) {
-    dbMatch.defaultMin = row.min;
-    dbMatch.defaultMax = row.max;
-    saveAsiaDb();
-  }
+
   renderAsiaDbChips();
   saveToAutoSave();
 };
@@ -1389,8 +1299,8 @@ function loadFromAutoSave() {
     entryRows = asiaRegimentDb.map((reg) => ({
       id: genId(),
       name: reg.tag,
-      min: reg.defaultMin,
-      max: reg.defaultMax,
+      min: 0,
+      max: 0,
       lockedFaction: reg.defaultLock || null
     }));
     setStrategyMode("pure", false);

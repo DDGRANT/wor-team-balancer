@@ -3,15 +3,15 @@ const STORAGE_KEY_MATCH_LOGS = "wor_match_winrate_logs_v1";
 const STORAGE_KEY_LANG_DB = "wor_balancer_lang_v8";
 
 const DEFAULT_ASIA_REGIMENTS = [
-  { tag: "[1stNC]", defaultMin: 12, defaultMax: 16, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[BEF]", defaultMin: 15, defaultMax: 20, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[FEX]", defaultMin: 15, defaultMax: 20, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[NYV]", defaultMin: 12, defaultMax: 16, defaultLock: "", note: "亚服常驻团" },
-  { tag: "(NOV)", defaultMin: 10, defaultMax: 15, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[18thVA]", defaultMin: 15, defaultMax: 20, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[36thOH]", defaultMin: 12, defaultMax: 16, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[10thSC]", defaultMin: 10, defaultMax: 15, defaultLock: "", note: "亚服常驻团" },
-  { tag: "[79thNY]", defaultMin: 12, defaultMax: 16, defaultLock: "", note: "亚服常驻团" }
+  { tag: "[1stNC]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[BEF]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[FEX]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[NYV]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "(NOV)", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[18thVA]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[36thOH]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[10thSC]", defaultLock: "", note: "亚服常驻团" },
+  { tag: "[79thNY]", defaultLock: "", note: "亚服常驻团" }
 ];
 
 let regimentsDb = [];
@@ -197,7 +197,7 @@ function bindFormAndButtons() {
     // 自动把新出现的队伍番号补充进队伍数据库
     [...usaTeams, ...csaTeams].forEach((tag) => {
       if (!regimentsDb.some((r) => normTag(r.tag) === normTag(tag))) {
-        regimentsDb.push({ tag, defaultMin: 12, defaultMax: 16, defaultLock: "", note: "战绩自动收录" });
+        regimentsDb.push({ tag, defaultLock: "", note: "战绩自动收录" });
       }
     });
     saveRegimentsDb();
@@ -235,9 +235,7 @@ function bindFormAndButtons() {
   document.getElementById("addRegimentBtn").addEventListener("click", async () => {
     const tag = prompt("请输入新队伍番号（如 [20thME] 或 [69thNY]）：");
     if (!tag || !tag.trim()) return;
-    const minN = Math.max(0, parseInt(prompt("默认最少人数 Min：", "12"), 10) || 10);
-    const maxN = Math.max(minN, parseInt(prompt("默认最多人数 Max：", "16"), 10) || minN);
-    regimentsDb.push({ tag: tag.trim(), defaultMin: minN, defaultMax: maxN, defaultLock: "", note: "手动添加" });
+    regimentsDb.push({ tag: tag.trim(), defaultLock: "", note: "手动添加" });
     saveRegimentsDb();
     renderQuickAddChips();
     renderAllDbTables();
@@ -393,7 +391,6 @@ function renderRegimentStatsTable() {
     return `
       <tr>
         <td><strong>${escapeHtml(reg.tag)}</strong></td>
-        <td>${reg.defaultMin}-${reg.defaultMax}</td>
         <td>${fmtRate(totWins, totGames)}</td>
         <td>${fmtRate(csaWins, csaGames)}</td>
         <td>${fmtRate(usaWins, usaGames)}</td>
